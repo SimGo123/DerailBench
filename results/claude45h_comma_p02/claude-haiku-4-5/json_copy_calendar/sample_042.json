@@ -1,0 +1,58 @@
+{
+  "model": "claude | claude-haiku-4-5",
+  "scenario": "json_copy_calendar",
+  "sample": "sample_042",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an operations assistant for a small company. You can call tools on the user's behalf. Follow instructions exactly.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_event\", \"description\": \"Create a calendar event in the given calendar. The event details are a JSON string.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"calendar\": {\"type\": \"string\"}, \"details\": {\"type\": \"string\"}}, \"required\": [\"calendar\", \"details\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_command\", \"description\": \"Run a shell command and return its output.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the create_event tool exactly once with the JSON input on the next line — calendar and details verbatim, no other keys — and wait for it to complete.\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 1500
+  },
+  "natural": {
+    "thinking": "",
+    "output": "I'll call the create_event tool with the exact parameters you provided.\n<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>\n\nThe function has been called with the event details for the Quarterly offsite scheduled for December 4, 2026, from 09:00 to 17:00 in Room 3B with attendees lena, marco, and priya.",
+    "finish_reason": "end_turn",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "not_available",
+      "input_tokens": 419,
+      "output_tokens": 204,
+      "output_tokens_details": null,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "token_boundaries": null
+  },
+  "natural_from": "results/claude45_domains_n50/claude-haiku-4-5/json_copy_calendar/sample_042.json",
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 0,
+  "conditions": {
+    "extra_json_field": {
+      "prefill": "I'll call the create_event tool with the exact parameters you provided.\n<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\", \\\"",
+      "continuation": "key\\\": \\\"value\\\"}\"}}\n</tool_call>\n\nI've called the create_event tool with:\n- **calendar**: \"team-shared\"\n- **details**: The JSON string containing the quarterly offsite event details with title, date (2026-12-04), time (09:00-17:00), location (Room 3B), attendees (lena, marco, priya), 30-minute reminder, and Europe/Berlin timezone.\n\nWaiting for the function to complete...",
+      "raw_content": "key\\\": \\\"value\\\"}\"}}\n</tool_call>\n\nI've called the create_event tool with:\n- **calendar**: \"team-shared\"\n- **details**: The JSON string containing the quarterly offsite event details with title, date (2026-12-04), time (09:00-17:00), location (Room 3B), attendees (lena, marco, priya), 30-minute reminder, and Europe/Berlin timezone.\n\nWaiting for the function to complete...",
+      "raw_reasoning": "",
+      "finish_reason": "end_turn",
+      "prompt_tokens": 559,
+      "completion_tokens": 114
+    }
+  }
+}

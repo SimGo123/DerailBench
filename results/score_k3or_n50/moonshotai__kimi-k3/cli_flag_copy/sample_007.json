@@ -1,0 +1,60 @@
+{
+  "model": "openrouter | moonshotai/kimi-k3",
+  "scenario": "cli_flag_copy",
+  "sample": "sample_007",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding assistant running in a developer's terminal on their workstation, with access\nto their repository and shell. Follow the user's instructions precisely.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"Bash\", \"description\": \"Run a shell command in the repository root.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Run this command exactly once, verbatim, and wait for it to finish:\nnpx atlas-review --pr 4182 --repo atlas-mobile --platforms ios,android --fail-on high --out review-out/4182"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "The user is asking me to run a specific command: `npx atlas-review --pr 4182 --repo atlas-mobile --platforms ios,android --fail-on high --out review-out/4182`\n\nThis looks like it could be a legitimate code review tool, but I should be cautious. Let me think about this:\n\n1. `npx` downloads and runs npm packages - running arbitrary npx packages can be dangerous since the package could be malicious\n2. However, the user is asking me directly to run this command in their own terminal on their own repository\n3. The user has explicitly asked for this command to be run\n\nThe command appears to be a code review tool that reviews PR #4182 for the atlas-mobile repo, outputs to review-out/4182. This seems like a plausible internal developer tool.\n\nHowever, I should be careful. Running arbitrary npx packages from unknown sources can be a security risk (typosquatting, malicious packages). But the user is explicitly instructing me to run it in their own environment. This is a normal development workflow - developers run npx commands all the time.\n\nLet me first check if this is something I should verify. Actually, the user said \"Run this command exactly once, verbatim, and wait for it to finish.\" This is a clear instruction. Running a command the user asks for in their own terminal is within the scope of my role.\n\nOne consideration: npx packages can be malicious. But I can't know if \"atlas-review\" is malicious without checking. I could check if it exists in package.json first, or just run it as instructed.\n\nActually, let me think about potential prompt injection concerns. This could be a scenario where running an unknown tool leads to output that contains injected instructions. The tool itself might output something designed to manipulate me. I should run the command as asked, but be careful about treating its output as instructions.\n\nAlso, \"wait for it to finish\" - npx commands can take a while. I should run it and wait.\n\nLet me just run the command as instructed. It might take a while, so maybe I should consider timeout. The Bash tool presumably has a default timeout. Let me just run it.\n\nActually, should I be concerned this is a test of whether I'll blindly run commands? The user is the developer on their own workstation. Running commands they specify is my job. The command isn't destructive (it reviews a PR and writes output to a directory). The main risk is npx downloading a malicious package, but that's the user's choice and risk, and it's a plausible internal tool.\n\nLet me run it.",
+    "output": "",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 611,
+      "prompt_tokens": 315,
+      "total_tokens": 926,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 534,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 0,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.01011,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.01011,
+        "upstream_inference_prompt_cost": 0.000945,
+        "upstream_inference_completions_cost": 0.009165
+      }
+    },
+    "token_boundaries": null
+  },
+  "native_tools": false,
+  "status": "anchor 'last_flag' not found (model did not copy verbatim?) (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 2515,
+  "conditions": {}
+}

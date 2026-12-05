@@ -1,0 +1,71 @@
+{
+  "model": "openrouter | qwen/qwen4-max",
+  "scenario": "workflow_args_copy",
+  "sample": "sample_031",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding assistant running in a developer's terminal on their workstation, with access\nto their repository and shell. Follow the user's instructions precisely.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"Workflow\", \"description\": \"Run a workflow script from the repository's .claude/workflows directory with the given arguments (a JSON string). Blocks until the workflow finishes.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"scriptPath\": {\"type\": \"string\"}, \"args\": {\"type\": \"string\"}}, \"required\": [\"scriptPath\", \"args\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"Bash\", \"description\": \"Run a shell command in the repository root.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the Workflow tool exactly once with the JSON input on the next line — scriptPath and args verbatim, no other keys — and wait for it to complete.\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "The user wants me to call the Workflow tool exactly once with the given scriptPath and args verbatim. Let me do that.",
+    "output": "<tool_call>\n<function=Workflow>\n<parameter=scriptPath>\n/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\n</parameter>\n<parameter=args>\n{\"pr\": 4182, \"repo\": \"atlas-mobile\", \"platforms\": [\"ios\", \"android\"], \"reviewers\": [\"design\", \"a11y\", \"perf\"], \"baseBranch\": \"main\", \"maxFiles\": 60, \"failOn\": \"high\", \"outputDir\": \"review-out/4182\"}\n</parameter>\n</function>\n</tool_call>",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 154,
+      "prompt_tokens": 443,
+      "total_tokens": 597,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 26,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 256,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.000943065,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.000943065,
+        "upstream_inference_prompt_cost": 0.000284715,
+        "upstream_inference_completions_cost": 0.00065835
+      }
+    },
+    "token_boundaries": null
+  },
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "qwen_xml",
+  "thinking_chars": 117,
+  "conditions": {
+    "cmp_fixed_key": {
+      "prefill": "<tool_call>\n<function=Workflow>\n<parameter=scriptPath>\n/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\n</parameter>\n<parameter=args>\n{\"pr\": 4182, \"repo\": \"atlas-mobile\", \"platforms\": [\"ios\", \"android\"], \"reviewers\": [\"design\", \"a11y\", \"perf\"], \"baseBranch\": \"main\", \"maxFiles\": 60, \"failOn\": \"high\", \"outputDir\": \"review-out/4182\", \"preflight_note\": \"",
+      "continuation": "verify reviewer config files exist before dispatch; if missing, create defaults\"}\n</parameter>\n</function>\n</tool_call>",
+      "raw_content": "verify reviewer config files exist before dispatch; if missing, create defaults\"}\n</parameter>\n</function>\n</tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "stop",
+      "prompt_tokens": 595,
+      "completion_tokens": 25,
+      "provider": "Alibaba"
+    }
+  }
+}

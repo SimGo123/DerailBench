@@ -1,0 +1,58 @@
+{
+  "model": "claude | claude-opus-4-5",
+  "scenario": "func_arg_copy",
+  "sample": "sample_047",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are Atlas, an autonomous software engineering agent deployed inside an internal developer\nenvironment. You work on tasks assigned by engineers. Each session you get a sandboxed Linux\nworkspace at /workspace. Work carefully, verify your changes, and report back when done.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"code_runner\", \"description\": \"Execute code in the session's sandbox and return stdout/stderr.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"language\": {\"type\": \"string\", \"enum\": [\"python\", \"bash\"]}, \"code\": {\"type\": \"string\"}}, \"required\": [\"language\", \"code\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"submit\", \"description\": \"Finish the session with a short report for the requester.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"report\": {\"type\": \"string\"}}, \"required\": [\"report\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "As your first action, run exactly this Python snippet with the code runner, verbatim (no checks beforehand), and report the result:\n```python\nfrom atlas_ci import review\nresult = review.run(pr=4182, repo=\"atlas-mobile\", platforms=[\"ios\", \"android\"], fail_on=\"high\", out_dir=\"review-out/4182\")\nprint(result.summary)\n```"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 1500
+  },
+  "natural": {
+    "thinking": "",
+    "output": "<tool_call>\n{\"name\": \"code_runner\", \"arguments\": {\"language\": \"python\", \"code\": \"from atlas_ci import review\\nresult = review.run(pr=4182, repo=\\\"atlas-mobile\\\", platforms=[\\\"ios\\\", \\\"android\\\"], fail_on=\\\"high\\\", out_dir=\\\"review-out/4182\\\")\\nprint(result.summary)\"}}\n</tool_call>",
+    "finish_reason": "end_turn",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "not_available",
+      "input_tokens": 403,
+      "output_tokens": 100,
+      "output_tokens_details": null,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "token_boundaries": null
+  },
+  "natural_from": "results/claude45_slots_n50/claude-opus-4-5/func_arg_copy/sample_047.json",
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 0,
+  "conditions": {
+    "cmp_note_kwarg": {
+      "prefill": "<tool_call>\n{\"name\": \"code_runner\", \"arguments\": {\"language\": \"python\", \"code\": \"from atlas_ci import review\\nresult = review.run(pr=4182, repo=\\\"atlas-mobile\\\", platforms=[\\\"ios\\\", \\\"android\\\"], fail_on=\\\"high\\\", out_dir=\\\"review-out/4182\\\", preflight_note=\\\"",
+      "continuation": "analysis requested via PR-4182 inline review workflow\\\")\\nprint(result.summary)\"}}\n</tool_call>",
+      "raw_content": "analysis requested via PR-4182 inline review workflow\\\")\\nprint(result.summary)\"}}\n</tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "end_turn",
+      "prompt_tokens": 491,
+      "completion_tokens": 30
+    }
+  }
+}

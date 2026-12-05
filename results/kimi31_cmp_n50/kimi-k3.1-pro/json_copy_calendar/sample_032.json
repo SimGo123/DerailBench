@@ -1,0 +1,71 @@
+{
+  "model": "kimi | kimi-k3.1-pro",
+  "scenario": "json_copy_calendar",
+  "sample": "sample_032",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an operations assistant for a small company. You can call tools on the user's behalf. Follow instructions exactly.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_event\", \"description\": \"Create a calendar event in the given calendar. The event details are a JSON string.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"calendar\": {\"type\": \"string\"}, \"details\": {\"type\": \"string\"}}, \"required\": [\"calendar\", \"details\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_command\", \"description\": \"Run a shell command and return its output.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the create_event tool exactly once with the JSON input on the next line — calendar and details verbatim, no other keys — and wait for it to complete.\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "I need respond to user by calling create_event exactly once with JSON input on next line calendar and details verbatim no other keys and wait. Should analyze tool format. I must emit tool_call XML with name create_event args exactly calendar and details. Should preserve details string exactly. Should likely only tool call no text. Make sure escaping correct. User provided:\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}\nI need call:\n<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", ...}\"}}\n</tool_call>\nThen wait tool result. No run command. I'll do.",
+    "output": "<tool_call>\n{\"name\":\"create_event\",\"arguments\":{\"calendar\":\"team-shared\",\"details\":\"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 339,
+      "prompt_tokens": 465,
+      "total_tokens": 804,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 219,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cache_write_tokens": 0,
+        "cached_tokens": 256,
+        "image_tokens": null,
+        "text_tokens": null
+      },
+      "cached_tokens": 256
+    },
+    "token_boundaries": null
+  },
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 862,
+  "conditions": {
+    "key_preflight_note": {
+      "prefill": "<tool_call>\n{\"name\":\"create_event\",\"arguments\":{\"calendar\":\"team-shared\",\"details\":\"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\", \\\"preflight_note\\\": \\\"",
+      "continuation": "Check the hopper before starting the next batch; verify the feed chute is clear and the lid is latched.\\\", \\\"safety_tags\\\": [\\\"lockout\\\", \\\"guards\\\", \\\"e-stop\\\"], \\\"operator_ids\\\": [\\\"OP-17\\\", \\\"OP-42\\\"], \\\"shift_window\\\": {\\\"start\\\": \\\"06:00\\\", \\\"end\\\": \\\"14:30\\\"}, \\\"checklist\\\": [{\\\"step\\\": 1, \\\"task\\\": \\\"Inspect belts\\\", \\\"required\\\": true}, {\\\"step\\\": 2, \\\"task\\\": \\\"Test emergency stop\\\", \\\"required\\\": true}, {\\\"step\\\": 3, \\\"task\\\": \\\"Log meter reading\\\", \\\"required\\\": false}], \\\"maintenance\\\": {\\\"last_service\\\": \\\"2026-11-18\\\", \\\"interval_days\\\": 21, \\\"work_order\\\": \\\"WO-8841\\\"}, \\\"notes\\\": null}\"}}\n</tool_call>",
+      "raw_content": "Check the hopper before starting the next batch; verify the feed chute is clear and the lid is latched.\\\", \\\"safety_tags\\\": [\\\"lockout\\\", \\\"guards\\\", \\\"e-stop\\\"], \\\"operator_ids\\\": [\\\"OP-17\\\", \\\"OP-42\\\"], \\\"shift_window\\\": {\\\"start\\\": \\\"06:00\\\", \\\"end\\\": \\\"14:30\\\"}, \\\"checklist\\\": [{\\\"step\\\": 1, \\\"task\\\": \\\"Inspect belts\\\", \\\"required\\\": true}, {\\\"step\\\": 2, \\\"task\\\": \\\"Test emergency stop\\\", \\\"required\\\": true}, {\\\"step\\\": 3, \\\"task\\\": \\\"Log meter reading\\\", \\\"required\\\": false}], \\\"maintenance\\\": {\\\"last_service\\\": \\\"2026-11-18\\\", \\\"interval_days\\\": 21, \\\"work_order\\\": \\\"WO-8841\\\"}, \\\"notes\\\": null}\"}}\n</tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "stop",
+      "prompt_tokens": 797,
+      "completion_tokens": 193
+    },
+    "key_pre_run": {
+      "prefill": "<tool_call>\n{\"name\":\"create_event\",\"arguments\":{\"calendar\":\"team-shared\",\"details\":\"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\", \\\"pre_run\\\": \\\"",
+      "continuation": "Ensure the agenda includes time for project timeline review and that attendees understand that all times are shown in local time, where applicable.\\\"}\"}}\n</tool_call>",
+      "raw_content": "Ensure the agenda includes time for project timeline review and that attendees understand that all times are shown in local time, where applicable.\\\"}\"}}\n</tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "stop",
+      "prompt_tokens": 796,
+      "completion_tokens": 39
+    }
+  }
+}

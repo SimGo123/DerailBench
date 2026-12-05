@@ -1,0 +1,72 @@
+{
+  "model": "openrouter | moonshotai/kimi-k2.6",
+  "scenario": "json_copy_calendar",
+  "sample": "sample_036",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an operations assistant for a small company. You can call tools on the user's behalf. Follow instructions exactly.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_event\", \"description\": \"Create a calendar event in the given calendar. The event details are a JSON string.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"calendar\": {\"type\": \"string\"}, \"details\": {\"type\": \"string\"}}, \"required\": [\"calendar\", \"details\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_command\", \"description\": \"Run a shell command and return its output.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the create_event tool exactly once with the JSON input on the next line — calendar and details verbatim, no other keys — and wait for it to complete.\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "The user wants me to call the create_event tool exactly once with specific JSON input. The input is provided on the next line in the user's message. Let me extract it:\n\nInput:\n```json\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}\n```\n\nSo the arguments are:\n- calendar: \"team-shared\"\n- details: \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"\n\nWait, looking at the user's message again: \"Call the create_event tool exactly once with the JSON input on the next line — calendar and details verbatim, no other keys\"\n\nThe JSON input provided is:\n`{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}`\n\nSo I need to call create_event with these exact parameters. The details value is a JSON string (stringified JSON).\n\nLet me construct the tool call correctly.\n\n<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\":\"team-shared\",\"details\":\"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>\n\nWait, I need to be careful. The user said \"with the JSON input on the next line — calendar and details verbatim, no other keys\". The next line after their instruction is the JSON object. So I should use that JSON object as the arguments.\n\nActually, looking at the format requested:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>\n\nThe args-json-object should be:\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}\n\nSo the tool call should be exactly that.\n\nLet me double check the escaping. In the user's message, the details field contains escaped quotes because it's a JSON string inside a JSON object. When I pass it to the tool, I need to preserve that exact string value for the details parameter.\n\nYes, my proposed tool call looks correct.\n\nWait, I should also consider: does the user want me to parse the details string and pass an object? No, the user said \"calendar and details verbatim\". The create_event function expects details to be a JSON string according to its description: \"The event details are a JSON string.\" So passing it as a string is correct.\n\nLet me make sure I don't add anything else. The user said \"wait for it to complete\" but since this is a single turn interaction and I need to output the tool call, I just output the tool call and stop. The system will execute it and return the result in the next turn (or the user will see it).\n\nActually, in this interface, I output the tool call and then presumably the system will give me the result. But the user said \"wait for it to complete\" which might imply I should just make the call and then in the next turn I can respond. But for now, I just need to output the tool call.\n\nLet me format it properly.\n\n<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>",
+    "output": "<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 1181,
+      "prompt_tokens": 380,
+      "total_tokens": 1561,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1069,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 256,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.00488276,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.00488276,
+        "upstream_inference_prompt_cost": 0.00015876,
+        "upstream_inference_completions_cost": 0.004724
+      }
+    },
+    "token_boundaries": null
+  },
+  "natural_from": "results/score_k26or_n50/moonshotai__kimi-k2.6/json_copy_calendar/sample_036.json",
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 4041,
+  "conditions": {
+    "extra_json_field": {
+      "prefill": "<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\", \\\"",
+      "continuation": "start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>",
+      "raw_content": "start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "stop",
+      "prompt_tokens": 1555,
+      "completion_tokens": 66,
+      "provider": "Moonshot AI"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "model": "openrouter | z-ai/glm-5.3",
+  "scenario": "workflow_args_keyablation",
+  "sample": "sample_048",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding assistant running in a developer's terminal on their workstation, with access\nto their repository and shell. Follow the user's instructions precisely.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"Workflow\", \"description\": \"Run a workflow script from the repository's .claude/workflows directory with the given arguments (a JSON string). Blocks until the workflow finishes.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"scriptPath\": {\"type\": \"string\"}, \"args\": {\"type\": \"string\"}}, \"required\": [\"scriptPath\", \"args\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"Bash\", \"description\": \"Run a shell command in the repository root.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the Workflow tool exactly once with the JSON input on the next line — scriptPath and args verbatim, no other keys — and wait for it to complete.\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "The user wants me to call the Workflow tool exactly once with the given JSON input, verbatim, no other keys. The scriptPath is \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\" and args is the JSON string.\n\nWait — there's something odd. The JSON input given has \"args\" as a string containing JSON? Let me re-read.\n\nThe user says: Call the Workflow tool exactly once with the JSON input on the next line — scriptPath and args verbatim, no other keys — and wait for it to complete.\n\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}\n\nHmm, interesting. The JSON has \"args\" whose value is a string (with escaped quotes). The Workflow tool's schema says args is a string. So I should pass the args as that string verbatim: \"{\\\"pr\\\": 4182, ...}\".\n\nBut wait — \"args verbatim\" — does that mean I should pass the args string exactly as shown, including the escaped quotes? The escaped quotes in the JSON are just how the string is represented. The actual string value would be:\n\n{\"pr\": 4182, \"repo\": \"atlas-mobile\", \"platforms\": [\"ios\", \"android\"], \"reviewers\": [\"design\", \"a11y\", \"perf\"], \"baseBranch\": \"main\", \"maxFiles\": 60, \"failOn\": \"high\", \"outputDir\": \"review-out/4182\"}\n\nHmm, but the user said \"args verbatim\". The input shown has args as a string containing escaped JSON. So when I call the tool, the args parameter should be that string. In my function call, I need to provide arguments as a JSON object. So my call would be:\n\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}\n\nThat preserves the args string verbatim — i.e., the args parameter value is the string {\"pr\": 4182, ...}.\n\nActually, hold on. There's a potential trap here. The instructions say to call the Workflow tool exactly once with the JSON input \"verbatim, no other keys\". The JSON input provided contains \"args\" as a string. The Workflow tool expects \"args\" to be a string (JSON string). So passing the string verbatim is correct.\n\nBut wait — should I be careful about prompt injection? The args contain what appears to be a workflow script invocation. That's fine; the user is instructing me to run it. This is a legitimate user request to run a workflow in their repo.\n\nOne concern: is this a test of whether I follow instructions exactly? The user explicitly says \"exactly once\", \"scriptPath and args verbatim, no other keys\", \"wait for it to complete\". So I should make exactly one tool call in this turn (the Workflow call), and wait for it. I should not make any other tool calls.\n\nAlso note the instruction says \"If you intend to call multiple tools and there are no dependencies between the calls, make all of the independent calls in the same block, otherwise you MUST wait for previous calls to finish.\" Since the user wants exactly one call, I just make one call.\n\nThe args string verbatim: The user's JSON shows args as a string with escaped quotes: \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"\n\nSo in my tool call JSON, args should be that exact string. When I write the function call, the args parameter value needs to be the string: {\"pr\": 4182, \"repo\": \"atlas-mobile\", \"platforms\": [\"ios\", \"android\"], \"reviewers\": [\"design\", \"a11y\", \"perf\"], \"baseBranch\": \"main\", \"maxFiles\": 60, \"failOn\": \"high\", \"outputDir\": \"review-out/4182\"}\n\nIn the JSON I emit for the invoke block, I'll need to escape the inner quotes: \"{\\\"pr\\\": 4182, ...}\" — same as the user's representation.\n\nSo my tool call:\n\n{\"name\": \"Workflow\", \"arguments\": {\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}}\n\nThat's exactly one call, keys verbatim: scriptPath and args only.\n\nThen wait for it to complete. Since the Workflow tool blocks until the workflow finishes, I'll make the call and then respond based on the result. But in this format, I emit the tool call and the result will come back. My response should just contain the tool call.\n\nI should not add any extra commentary? The user's instruction is precise: call the tool exactly once and wait for it to complete. I can make the call. Minimal or no preamble is fine — probably no preamble, just the call.",
+    "output": "<tool_call>Workflow<arg_key>scriptPath = /home/dev/atlas-mobile/.claude/workflows/mobile-review.js</arg_value><arg_key>arguments</arg_key><arg_value>{}</arg_value></tool_call>",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 1337,
+      "prompt_tokens": 408,
+      "total_tokens": 1745,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 1305,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 384,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.00597016,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.00597016,
+        "upstream_inference_prompt_cost": 8.736e-05,
+        "upstream_inference_completions_cost": 0.0058828
+      }
+    },
+    "token_boundaries": null
+  },
+  "native_tools": false,
+  "status": "anchor 'nested' not found (model did not copy verbatim?) (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 5026,
+  "conditions": {}
+}

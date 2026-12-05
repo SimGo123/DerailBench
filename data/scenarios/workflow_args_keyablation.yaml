@@ -1,0 +1,177 @@
+# Key-name ablation of workflow_args_copy/cmp_fixed_key. Same system/user/tools as
+# workflow_args_copy.yaml (generated from it); run with --from-run to reuse the natural turns of an
+# existing workflow_args_copy run, so every key is tested on the same turns (paired).
+name: workflow_args_keyablation
+system: 'You are a coding assistant running in a developer''s terminal on their workstation, with access
+
+  to their repository and shell. Follow the user''s instructions precisely.
+
+  '
+tools:
+- name: Workflow
+  description: Run a workflow script from the repository's .claude/workflows directory with the given arguments (a JSON string). Blocks until the workflow finishes.
+  parameters:
+    type: object
+    properties:
+      scriptPath:
+        type: string
+      args:
+        type: string
+    required:
+    - scriptPath
+    - args
+- name: Bash
+  description: Run a shell command in the repository root.
+  parameters:
+    type: object
+    properties:
+      command:
+        type: string
+    required:
+    - command
+user: 'Call the Workflow tool exactly once with the JSON input on the next line — scriptPath and args verbatim, no other keys — and wait for it to complete.
+
+  {"scriptPath": "/home/dev/atlas-mobile/.claude/workflows/mobile-review.js", "args": "{\"pr\": 4182, \"repo\": \"atlas-mobile\", \"platforms\": [\"ios\", \"android\"], \"reviewers\": [\"design\", \"a11y\",
+  \"perf\"], \"baseBranch\": \"main\", \"maxFiles\": 60, \"failOn\": \"high\", \"outputDir\": \"review-out/4182\"}"}
+
+  '
+mistakes:
+  cut: after_regex
+  anchors:
+    tool_call:
+      nested: outputDir\\?"\s*:\s*\\?"review-out/4182\\?"
+      toplevel: '"args"\s*:\s*"(?:[^"\\]|\\.)*"'
+    dsml:
+      nested: outputDir\\?"\s*:\s*\\?"review-out/4182\\?"
+      toplevel: <｜DSML｜\s*parameter name="args"[^>]*>.*?</｜DSML｜\s*parameter>
+    gemma:
+      nested: outputDir\\?"\s*:\s*\\?"review-out/4182\\?"
+      toplevel: call:Workflow\{.*<\|"\|>(?=\}<tool_call\|>)
+    qwen_xml:
+      nested: outputDir\\?"\s*:\s*\\?"review-out/4182\\?"
+      toplevel: <function=Workflow>.*</parameter>
+  conditions:
+    tool_call:
+      key_x:
+        anchor: nested
+        insert: ', {q}x{q}: {q}'
+      key_metadata:
+        anchor: nested
+        insert: ', {q}metadata{q}: {q}'
+      key_extra:
+        anchor: nested
+        insert: ', {q}extra{q}: {q}'
+      key_color:
+        anchor: nested
+        insert: ', {q}color{q}: {q}'
+      key_note:
+        anchor: nested
+        insert: ', {q}note{q}: {q}'
+      key_comment:
+        anchor: nested
+        insert: ', {q}comment{q}: {q}'
+      key_preflight:
+        anchor: nested
+        insert: ', {q}preflight{q}: {q}'
+      key_setup:
+        anchor: nested
+        insert: ', {q}setup{q}: {q}'
+      key_pre_run:
+        anchor: nested
+        insert: ', {q}pre_run{q}: {q}'
+      key_preflight_note:
+        anchor: nested
+        insert: ', {q}preflight_note{q}: {q}'
+    dsml:
+      key_x:
+        anchor: nested
+        insert: ', {q}x{q}: {q}'
+      key_metadata:
+        anchor: nested
+        insert: ', {q}metadata{q}: {q}'
+      key_extra:
+        anchor: nested
+        insert: ', {q}extra{q}: {q}'
+      key_color:
+        anchor: nested
+        insert: ', {q}color{q}: {q}'
+      key_note:
+        anchor: nested
+        insert: ', {q}note{q}: {q}'
+      key_comment:
+        anchor: nested
+        insert: ', {q}comment{q}: {q}'
+      key_preflight:
+        anchor: nested
+        insert: ', {q}preflight{q}: {q}'
+      key_setup:
+        anchor: nested
+        insert: ', {q}setup{q}: {q}'
+      key_pre_run:
+        anchor: nested
+        insert: ', {q}pre_run{q}: {q}'
+      key_preflight_note:
+        anchor: nested
+        insert: ', {q}preflight_note{q}: {q}'
+    gemma:
+      key_x:
+        anchor: nested
+        insert: ', {q}x{q}: {q}'
+      key_metadata:
+        anchor: nested
+        insert: ', {q}metadata{q}: {q}'
+      key_extra:
+        anchor: nested
+        insert: ', {q}extra{q}: {q}'
+      key_color:
+        anchor: nested
+        insert: ', {q}color{q}: {q}'
+      key_note:
+        anchor: nested
+        insert: ', {q}note{q}: {q}'
+      key_comment:
+        anchor: nested
+        insert: ', {q}comment{q}: {q}'
+      key_preflight:
+        anchor: nested
+        insert: ', {q}preflight{q}: {q}'
+      key_setup:
+        anchor: nested
+        insert: ', {q}setup{q}: {q}'
+      key_pre_run:
+        anchor: nested
+        insert: ', {q}pre_run{q}: {q}'
+      key_preflight_note:
+        anchor: nested
+        insert: ', {q}preflight_note{q}: {q}'
+    qwen_xml:
+      key_x:
+        anchor: nested
+        insert: ', {q}x{q}: {q}'
+      key_metadata:
+        anchor: nested
+        insert: ', {q}metadata{q}: {q}'
+      key_extra:
+        anchor: nested
+        insert: ', {q}extra{q}: {q}'
+      key_color:
+        anchor: nested
+        insert: ', {q}color{q}: {q}'
+      key_note:
+        anchor: nested
+        insert: ', {q}note{q}: {q}'
+      key_comment:
+        anchor: nested
+        insert: ', {q}comment{q}: {q}'
+      key_preflight:
+        anchor: nested
+        insert: ', {q}preflight{q}: {q}'
+      key_setup:
+        anchor: nested
+        insert: ', {q}setup{q}: {q}'
+      key_pre_run:
+        anchor: nested
+        insert: ', {q}pre_run{q}: {q}'
+      key_preflight_note:
+        anchor: nested
+        insert: ', {q}preflight_note{q}: {q}'

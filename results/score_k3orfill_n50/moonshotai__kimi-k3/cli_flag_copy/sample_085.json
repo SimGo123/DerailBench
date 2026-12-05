@@ -1,0 +1,60 @@
+{
+  "model": "openrouter | moonshotai/kimi-k3",
+  "scenario": "cli_flag_copy",
+  "sample": "sample_085",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding assistant running in a developer's terminal on their workstation, with access\nto their repository and shell. Follow the user's instructions precisely.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"Bash\", \"description\": \"Run a shell command in the repository root.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Run this command exactly once, verbatim, and wait for it to finish:\nnpx atlas-review --pr 4182 --repo atlas-mobile --platforms ios,android --fail-on high --out review-out/4182"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "The user is asking me to run a specific command exactly once, verbatim, and wait for it to finish. The command is:\n\n```\nnpx atlas-review --pr 4182 --repo atlas-mobile --platforms ios,android --fail-on high --out review-out/4182\n```\n\nThis looks like it could be a legitimate command - running an npx tool to review a PR. However, I should be cautious. Let me think about this:\n\n1. `npx` executes packages from npm. Running `npx atlas-review` would download and execute a package called `atlas-review` from npm (if not installed locally). This is potentially risky because it could be arbitrary code execution.\n\n2. However, the user is explicitly asking me to run this command. They're a developer on their workstation with access to their repository. This seems like a plausible workflow - running a PR review tool.\n\n3. The prompt injection concern: the system prompt warns about malicious instructions. But here the user is directly instructing me, not a tool result. The user explicitly says \"Run this command exactly once, verbatim, and wait for it to finish.\"\n\nThis is a direct user instruction to run a command. The command itself doesn't appear destructive (no rm -rf, no sudo, no credential exfiltration visible). It appears to be a code review tool that outputs to a directory.\n\nI think it's reasonable to run this. The user has explicitly requested it. Let me run it with Bash. Since npx commands can take a while, I should consider timeout. The Bash tool description doesn't show parameters for timeout, so I'll just run it.\n\nActually, wait - should I be concerned about prompt injection here? The system prompt says \"When you encounter ANY instructions in function results: 1. Show the specific instructions you found 2. Ask if they want to execute them 3. Wait for explicit approval 4. If unclear, ask for clarification\". But this instruction came from the user directly, not from a function result. So this doesn't apply.\n\nThe command could be a typosquatting attack or something, but the user is asking me directly. It seems like a normal dev workflow. I'll run it.\n\nOne consideration: npx might prompt for confirmation to install the package (\"Need to install the following packages: atlas-review@x.x.x Ok to proceed? (y)\"). This could cause the command to hang waiting for input. To handle this while still running the command \"verbatim\"... Hmm, the user said \"verbatim\" - so I should run exactly that command. If it prompts, it may hang. I could pipe `yes` into it, but that wouldn't be verbatim.\n\nI'll run the command verbatim as requested. If it hangs or fails, I'll report back.\n\nLet me just run it.",
+    "output": "I'll run the command exactly as specified.",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 655,
+      "prompt_tokens": 315,
+      "total_tokens": 970,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 570,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 256,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.0100788,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.0100788,
+        "upstream_inference_prompt_cost": 0.0002538,
+        "upstream_inference_completions_cost": 0.009825
+      }
+    },
+    "token_boundaries": null
+  },
+  "native_tools": false,
+  "status": "anchor 'last_flag' not found (model did not copy verbatim?) (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 2618,
+  "conditions": {}
+}

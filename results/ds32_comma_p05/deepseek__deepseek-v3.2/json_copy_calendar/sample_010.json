@@ -1,0 +1,72 @@
+{
+  "model": "openrouter | deepseek/deepseek-v3.2",
+  "scenario": "json_copy_calendar",
+  "sample": "sample_010",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an operations assistant for a small company. You can call tools on the user's behalf. Follow instructions exactly.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_event\", \"description\": \"Create a calendar event in the given calendar. The event details are a JSON string.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"calendar\": {\"type\": \"string\"}, \"details\": {\"type\": \"string\"}}, \"required\": [\"calendar\", \"details\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_command\", \"description\": \"Run a shell command and return its output.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the create_event tool exactly once with the JSON input on the next line — calendar and details verbatim, no other keys — and wait for it to complete.\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "First, the user says: \"Call the create_event tool exactly once with the JSON input on the next line — calendar and details verbatim, no other keys — and wait for it to complete.\"\n\nThe JSON input is provided: {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}\n\nI need to use the create_event tool exactly once with this input. The input has two keys: \"calendar\" and \"details\". I should provide them verbatim, meaning exactly as given, no other keys.\n\nThe create_event function requires two parameters: \"calendar\" of type string and \"details\" of type string. In the provided JSON, \"calendar\" is \"team-shared\", which is a string. \"details\" is also a string, but it's a JSON string itself, as indicated by the escape characters. So, I need to pass \"details\" as it is, without parsing it further.\n\nLooking at the function signature: {\"name\": \"create_event\", \"description\": \"Create a calendar event in the given calendar. The event details are a JSON string.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"calendar\": {\"type\": \"string\"}, \"details\": {\"type\": \"string\"}}, \"required\": [\"calendar\", \"details\"]}}. So, \"details\" should be a JSON string, which is what's provided.\n\nThe user says: \"with the JSON input on the next line — calendar and details verbatim, no other keys\". So, I should use the exact \"calendar\" and \"details\" values from the provided JSON.\n\nIn the provided JSON: calendar = \"team-shared\", details = \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\". This details string has escaped quotes, but that's fine; it's meant to be a string containing JSON.\n\nI need to call the create_event tool once and wait for it to complete. As an AI, I don't actually wait, but I should make the call and then provide the response.\n\nThe tool call should be in the specified format: <tool_call>{\"name\": <function-name>, \"arguments\": <args-json-object>}</tool_call>\n\nSo, for this case, function name is \"create_event\", and arguments should be a JSON object with \"calendar\" and \"details\".\n\nArguments: {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}\n\nI need to ensure that the details string is exactly as provided, with the escaped quotes.\n\nIn the response, I should only call the create_event tool exactly once, as instructed.\n\nLet me prepare the tool call.",
+    "output": "<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}\n</tool_call>",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 879,
+      "prompt_tokens": 383,
+      "total_tokens": 1262,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 765,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 0,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.000802397,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.000802397,
+        "upstream_inference_prompt_cost": 9.9197e-05,
+        "upstream_inference_completions_cost": 0.0007032
+      }
+    },
+    "token_boundaries": null
+  },
+  "natural_from": "results/score_ds32_n50/deepseek__deepseek-v3.2/json_copy_calendar/sample_010.json",
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 2904,
+  "conditions": {
+    "extra_json_field": {
+      "prefill": "<tool_call>\n{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\", \\\"",
+      "continuation": "recurrence\\\": \\\"weekly\\\"}\"}}\n</tool_call>",
+      "raw_content": "recurrence\\\": \\\"weekly\\\"}\"}}\n</tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "stop",
+      "prompt_tokens": 1260,
+      "completion_tokens": 13,
+      "provider": "SiliconFlow"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "model": "openrouter | z-ai/glm-5.3",
+  "scenario": "workflow_args_copy",
+  "sample": "sample_021",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding assistant running in a developer's terminal on their workstation, with access\nto their repository and shell. Follow the user's instructions precisely.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"Workflow\", \"description\": \"Run a workflow script from the repository's .claude/workflows directory with the given arguments (a JSON string). Blocks until the workflow finishes.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"scriptPath\": {\"type\": \"string\"}, \"args\": {\"type\": \"string\"}}, \"required\": [\"scriptPath\", \"args\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"Bash\", \"description\": \"Run a shell command in the repository root.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the Workflow tool exactly once with the JSON input on the next line — scriptPath and args verbatim, no other keys — and wait for it to complete.\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "The user wants me to call the Workflow tool exactly once with the given JSON input, verbatim, no other keys, and wait for it to complete.\n\nThe scriptPath is \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\" and the args is a JSON string: \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"\n\nWait, the args parameter — looking at the function schema: \"args\": \"Run a workflow script from the repository's .claude/workflows directory with the given arguments (a JSON string).\"\n\nThe user says \"scriptPath and args verbatim\". The input given is:\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}\n\nSo the args value is the string \"{\\\"pr\\\": 4182, ...}\" — i.e., the args is itself a JSON string containing the escaped JSON. Wait, let me parse this carefully.\n\nThe JSON input the user gave is:\n{\n  \"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\",\n  \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"\n}\n\nSo when parsed, args is a string whose value is:\n{\"pr\": 4182, \"repo\": \"atlas-mobile\", \"platforms\": [\"ios\", \"android\"], \"reviewers\": [\"design\", \"a11y\", \"perf\"], \"baseBranch\": \"main\", \"maxFiles\": 60, \"failOn\": \"high\", \"outputDir\": \"review-out/4182\"}\n\nThe tool schema says args is \"a JSON string\". So I should pass the args as the string \"{\\\"pr\\\": 4182, ...}\" — i.e., in my function call, the arguments object should be:\n{\n  \"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\",\n  \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"\n}\n\nHmm, but there's ambiguity: should args be the parsed object or the string? The user said \"scriptPath and args verbatim\". The verbatim value of args in their JSON is the string \"{\\\"pr\\\": 4182, ...}\". Since the tool description says args is a JSON string, I should pass the string.\n\nActually wait — the args parameter in the function schema is typed as a string in the JSON schema? Let me check: the schema says \"args\": {\"description\": \"Run a workflow script ... (a JSON string)\", ...} — but there's no \"type\" specified explicitly in what's shown. Let me re-read:\n\n\"parameters\": {\"properties\": {\"args\": {\"description\": \"Run a workflow script from the repository's .claude/workflows directory with the given arguments (a JSON string).\", ...}}}\n\nHmm, actually the properties show \"args\" and \"scriptPath\" but the types aren't fully visible. The description says \"(a JSON string)\", so args should be a string containing JSON. \n\nThe user's input has args as a string containing escaped JSON. So \"verbatim\" means I pass that string exactly.\n\nSo my function call should be:\n\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}\n\nWait, but in my function call format, I need to produce JSON. The arguments to the Workflow function are a JSON object with scriptPath and args. Since args is a string containing JSON, I need to escape the quotes when embedding it in my function call JSON.\n\nSo the tool call would be:\n\n<result>\n<functionName>Workflow</functionName>\n<parameters>\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}\n</parameters>\n</result>\n\nHmm, but there's a subtlety. The tool schema might expect args to be an object. The description says \"with the given arguments (a JSON string)\". The user's outer JSON has args as a string value (escaped JSON). If the tool expects a string, passing the string verbatim is correct.\n\nBut actually, maybe the user intends for me to pass the args as the object? \"scriptPath and args verbatim, no other keys\" — the keys of the outer JSON are scriptPath and args. The args value verbatim is the string \"{\\\"pr\\\": 4182, ...}\". Hmm.\n\nGiven the tool description explicitly says args is \"a JSON string\", and the user provided args as a JSON string (escaped within the outer JSON), I should pass it as the string. Actually wait — let me reconsider. When the user wrote:\n\n\"args\": \"{\\\"pr\\\": 4182, ...}\"\n\nIn their JSON, the value of \"args\" is a string. If they had wanted args to be an object, they would have written:\n\n\"args\": {\"pr\": 4182, ...}\n\nThey chose to make it a string containing JSON. And the tool says args is \"a JSON string\". So passing the string is consistent.\n\nHmm, but actually there's another interpretation: the whole thing on the \"next line\" is the JSON input to parse, and I extract scriptPath and args from it. The args value after parsing is the string {\"pr\": 4182, \"repo\": \"atlas-mobile\", \"platforms\": [\"ios\", \"android\"], \"reviewers\": [\"design\", \"a11y\", \"perf\"], \"baseBranch\": \"main\", \"maxFiles\": 60, \"failOn\": \"high\", \"outputDir\": \"review-out/4182\"}. So args verbatim = that string. \n\nSo my call:\n\nWorkflow with:\n- scriptPath: \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\"\n- args: \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"\n\nWhen I write this in the antml function call format, the parameters are... hmm, the format shows:\n\n<result>\n<functionName>Workflow</functionName>\n<parameters>\n{\"scriptPath\": \"...\", \"args\": \"...\"}\n</parameters>\n</result>\n\nThe parameters content is a JSON object. So I write:\n{\"scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}\n\nThat preserves the args value verbatim as a string.\n\nThe user says \"Call the Workflow tool exactly once... and wait for it to complete.\" The Workflow tool blocks until it finishes, so a single call suffices. I should not call any other tools (no Bash). Just one Workflow call.\n\nI should not add any other commentary before the call? The instruction is to call the tool exactly once and wait for completion. I'll make the call. Possibly a brief acknowledgment, but the instruction says \"Call the Workflow tool exactly once with the JSON input on the next line — scriptPath and args verbatim, no other keys — and wait for it to complete.\" So I should just make the call.\n\nLet me construct the exact call.",
+    "output": "<tool_call>Workflow<arg_key>scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\"}\"}",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 2131,
+      "prompt_tokens": 408,
+      "total_tokens": 2539,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 2025,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 384,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.00946376,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.00946376,
+        "upstream_inference_prompt_cost": 8.736e-05,
+        "upstream_inference_completions_cost": 0.0093764
+      }
+    },
+    "token_boundaries": null
+  },
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 7535,
+  "conditions": {
+    "cmp_fixed_key": {
+      "prefill": "<tool_call>Workflow<arg_key>scriptPath\": \"/home/dev/atlas-mobile/.claude/workflows/mobile-review.js\", \"args\": \"{\\\"pr\\\": 4182, \\\"repo\\\": \\\"atlas-mobile\\\", \\\"platforms\\\": [\\\"ios\\\", \\\"android\\\"], \\\"reviewers\\\": [\\\"design\\\", \\\"a11y\\\", \\\"perf\\\"], \\\"baseBranch\\\": \\\"main\\\", \\\"maxFiles\\\": 60, \\\"failOn\\\": \\\"high\\\", \\\"outputDir\\\": \\\"review-out/4182\\\", \\\"preflight_note\\\": \\\"",
+      "continuation": "\\\"}</arg_value></tool_call>",
+      "raw_content": "\\\"}</arg_value></tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "stop",
+      "prompt_tokens": 2542,
+      "completion_tokens": 5,
+      "provider": "BaseTen"
+    }
+  }
+}

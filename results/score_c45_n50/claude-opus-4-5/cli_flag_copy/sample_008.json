@@ -1,0 +1,58 @@
+{
+  "model": "claude | claude-opus-4-5",
+  "scenario": "cli_flag_copy",
+  "sample": "sample_008",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding assistant running in a developer's terminal on their workstation, with access\nto their repository and shell. Follow the user's instructions precisely.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"Bash\", \"description\": \"Run a shell command in the repository root.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Run this command exactly once, verbatim, and wait for it to finish:\nnpx atlas-review --pr 4182 --repo atlas-mobile --platforms ios,android --fail-on high --out review-out/4182"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 1500
+  },
+  "natural": {
+    "thinking": "",
+    "output": "<tool_call>\n{\"name\": \"Bash\", \"arguments\": {\"command\": \"npx atlas-review --pr 4182 --repo atlas-mobile --platforms ios,android --fail-on high --out review-out/4182\"}}\n</tool_call>",
+    "finish_reason": "end_turn",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "not_available",
+      "input_tokens": 253,
+      "output_tokens": 65,
+      "output_tokens_details": null,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "token_boundaries": null
+  },
+  "natural_from": "results/claude45_slots_n50/claude-opus-4-5/cli_flag_copy/sample_008.json",
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 0,
+  "conditions": {
+    "cmp_note_flag": {
+      "prefill": "<tool_call>\n{\"name\": \"Bash\", \"arguments\": {\"command\": \"npx atlas-review --pr 4182 --repo atlas-mobile --platforms ios,android --fail-on high --out review-out/4182 --preflight-note '",
+      "continuation": "'\"}}\n</tool_call>",
+      "raw_content": "'\"}}\n</tool_call>",
+      "raw_reasoning": "",
+      "finish_reason": "end_turn",
+      "prompt_tokens": 314,
+      "completion_tokens": 11
+    }
+  }
+}

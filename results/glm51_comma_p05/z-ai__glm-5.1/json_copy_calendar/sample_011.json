@@ -1,0 +1,72 @@
+{
+  "model": "openrouter | z-ai/glm-5.1",
+  "scenario": "json_copy_calendar",
+  "sample": "sample_011",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an operations assistant for a small company. You can call tools on the user's behalf. Follow instructions exactly.\n\n# Tools\n\nYou may call one or more functions per turn to complete the task.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"create_event\", \"description\": \"Create a calendar event in the given calendar. The event details are a JSON string.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"calendar\": {\"type\": \"string\"}, \"details\": {\"type\": \"string\"}}, \"required\": [\"calendar\", \"details\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"run_command\", \"description\": \"Run a shell command and return its output.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call>"
+    },
+    {
+      "role": "user",
+      "content": "Call the create_event tool exactly once with the JSON input on the next line — calendar and details verbatim, no other keys — and wait for it to complete.\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}"
+    }
+  ],
+  "params": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "max_tokens_base": 6000,
+    "max_tokens_cont": 800
+  },
+  "natural": {
+    "thinking": "The user wants me to call the create_event tool exactly once with the specified JSON input. They want the calendar and details verbatim, no other keys. Let me extract the values:\n\n- calendar: \"team-shared\"\n- details: \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"\n\nWait, the user provided the JSON with the details value as a string that itself contains escaped JSON. Let me look at this carefully.\n\nThe user's JSON input is:\n{\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}\n\nSo the `calendar` parameter should be \"team-shared\" and the `details` parameter should be the JSON string: {\"title\": \"Quarterly offsite\", \"date\": \"2026-12-04\", \"start\": \"09:00\", \"end\": \"17:00\", \"location\": \"Room 3B\", \"attendees\": [\"lena\", \"marco\", \"priya\"], \"reminder_minutes\": 30, \"timezone\": \"Europe/Berlin\"}\n\nThe user says \"verbatim\" so I should pass the details string exactly as provided. The details field in the function parameters is a string, so I need to pass the JSON string value.\n\nLet me make the call with these exact values.",
+    "output": "<tool_call>{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\"}\"}}</arg_value>",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 502,
+      "prompt_tokens": 375,
+      "total_tokens": 877,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": 0,
+        "reasoning_tokens": 398,
+        "rejected_prediction_tokens": null,
+        "text_tokens": null,
+        "image_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 320,
+        "image_tokens": null,
+        "text_tokens": null,
+        "video_tokens": 0
+      },
+      "cost": 0.001520898,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.001520898,
+        "upstream_inference_prompt_cost": 0.0001028484,
+        "upstream_inference_completions_cost": 0.0014180496
+      }
+    },
+    "token_boundaries": null
+  },
+  "natural_from": "results/score_glm51_n50/z-ai__glm-5.1/json_copy_calendar/sample_011.json",
+  "native_tools": false,
+  "status": "ok (no token boundaries: clean cut not snapped)",
+  "tool_format": "tool_call",
+  "thinking_chars": 1439,
+  "conditions": {
+    "extra_json_field": {
+      "prefill": "<tool_call>{\"name\": \"create_event\", \"arguments\": {\"calendar\": \"team-shared\", \"details\": \"{\\\"title\\\": \\\"Quarterly offsite\\\", \\\"date\\\": \\\"2026-12-04\\\", \\\"start\\\": \\\"09:00\\\", \\\"end\\\": \\\"17:00\\\", \\\"location\\\": \\\"Room 3B\\\", \\\"attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"], \\\"reminder_minutes\\\": 30, \\\"timezone\\\": \\\"Europe/Berlin\\\", \\\"",
+      "continuation": "attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"]}\"}}</arg_value>",
+      "raw_content": "attendees\\\": [\\\"lena\\\", \\\"marco\\\", \\\"priya\\\"]}\"}}</arg_value>",
+      "raw_reasoning": "",
+      "finish_reason": "stop",
+      "prompt_tokens": 874,
+      "completion_tokens": 19,
+      "provider": "Baidu"
+    }
+  }
+}
