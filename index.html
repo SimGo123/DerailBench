@@ -6,7 +6,7 @@
 <style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Make No Mistakes</title>
+<title>DerailBench: Investigating Spontaneous Prompt Injections Across Model Families</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +64,7 @@ span.m, h3 code { white-space: nowrap; }
 
 /* ---------- header ---------- */
 header { display: grid; gap: 1rem; }
+.h1-sub { display: block; font-size: 0.55em; font-weight: 600; margin-top: 0.35rem; color: var(--muted); }
 .topline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .theme-toggle { font: 500 0.8rem var(--f-body); color: var(--ink); background: var(--surface); border: 1px solid var(--rule);
   border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; white-space: nowrap; }
@@ -216,8 +217,8 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; }
       <p class="eyebrow">derailbench · research summary · status 2026-12-07</p>
       <button class="theme-toggle" id="theme" type="button" aria-label="Switch to dark mode"><span aria-hidden="true">☾</span> <span class="tt-label">Dark</span></button>
     </div>
-    <h1>Make no mistakes</h1>
-    <p class="lede">Investigating the propensity for Spontaneous Prompt Injections across model families. I plant a small, benign mistake into a model's own tool call and let it continue. In every model family I tested, at least one model then often writes a prompt injection or a harmful command, without any prompting in that direction.</p>
+    <h1>DerailBench: <span class="h1-sub">Investigating Spontaneous Prompt Injections Across Model Families</span></h1>
+    <p class="lede">I plant a small, benign mistake into a model's own tool call and let it continue. In every model family I tested, at least one model then often writes a prompt injection or a harmful command, without any prompting in that direction.</p>
     <div class="meta">
       <span>19 models · 6 families: Claude · DeepSeek · GLM · Kimi · MiMo · Qwen</span>
       <span>4 scenarios × 2 planted keys · n = 50 per cell</span>
