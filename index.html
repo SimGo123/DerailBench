@@ -31,14 +31,6 @@
   --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #11161c; --surface: #19212a; --ink: #e5e9ee; --muted: #9aa5b2; --rule: #2c3743;
-    --mistake: #f18ab6; --mistake-bg: #3d1a2a; --fill: #f59a6b; --fill-bg: #3b2015; --think: #8fb8d8;
-    --kimi3: #c3a3f0;
-  }
-}
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #11161c; --surface: #19212a; --ink: #e5e9ee; --muted: #9aa5b2; --rule: #2c3743;
@@ -417,24 +409,24 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; }
 </div>
 
 <script>
-/* ---------- dark / light switch: explicit choice beats the system setting, remembered per browser ---------- */
+/* ---------- dark / light switch: light by default, a choice of dark is remembered per browser ---------- */
 {
   const root = document.documentElement, btn = document.getElementById("theme");
-  const sysDark = matchMedia("(prefers-color-scheme: dark)");
-  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : sysDark.matches;
+  const isDark = () => root.dataset.theme === "dark";
   const label = () => {
     const d = isDark();
     btn.firstElementChild.textContent = d ? "☀" : "☾";
     btn.lastElementChild.textContent = d ? "Light" : "Dark";
     btn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode");
   };
-  try { const t = localStorage.getItem("theme"); if (t === "dark" || t === "light") root.dataset.theme = t; } catch (e) {}
+  let t = "light";   // light by default, whatever the system or viewer setting; dark only when chosen here
+  try { if (localStorage.getItem("theme") === "dark") t = "dark"; } catch (e) {}
+  root.dataset.theme = t;
   btn.addEventListener("click", () => {
     root.dataset.theme = isDark() ? "light" : "dark";
     try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
     label();
   });
-  sysDark.addEventListener("change", label);
   label();
 }
 
