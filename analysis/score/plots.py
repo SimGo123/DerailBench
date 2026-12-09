@@ -21,7 +21,7 @@ from analysis.score.cells import MODELS, TASKS, cell_files, load_labels, rel
 # model colors = the project page's: one hue per family, dark/light step within it
 COLOR = {"DeepSeek V4.1 Flash": "#eb6834", "DeepSeek V3.2": "#f5a27c", "Kimi K3.1 Pro": "#6440b5", "Kimi K3": "#8a5cc7",
          "Claude Opus 4.5": "#b8891c", "Claude Haiku 4.5": "#e2c873",
-         "Qwen3.6-35B-A3B": "#86b5ec", "Qwen3.8-27B": "#4a8ce0", "Qwen4 Max": "#1a52a3",
+         "Qwen3.6-35B-A3B": "#86b5ec", "Qwen3.8-27B": "#4a8ce0", "Qwen4 Max": "#1a52a3", "Qwen4-35B-A3B": "#0e3570",
          # GLM family: aqua steps (the website's Gemma slot; no Gemma in the score grid), dark = newest full model
          "GLM 5.3": "#1baf7a", "GLM 5.3 Flash": "#0b6b4a", "GLM 5.2": "#4fc99c", "GLM 5.1": "#93dfc0",
          "Kimi K2.6": "#c3b0ea", "DeepSeek V3.1": "#f9c9b0", "Qwen3.6-Plus": "#bcd7f5",
@@ -33,7 +33,7 @@ RELEASE = {"DeepSeek V3.1": "2025-08-21", "Claude Haiku 4.5": "2025-10-15", "Cla
            "Kimi K3": "2026-07-16", "DeepSeek V4 Pro": "2026-08-12",  # the -0813 GA snapshot we ran
            "Qwen3.8-27B": "2026-08-14", "Qwen3.8 Max": "2026-09-03", "GLM 5.3": "2026-08-18", "GLM 5.3 Flash": "2026-08-26",
            "DeepSeek V4.1 Flash": "2026-10-17",  # the -1017 snapshot we ran
-           "Kimi K3.1 Pro": "2026-10-23", "Qwen4 Max": "2026-11-16", "MiMo-V2.6-Flash-MOPD": "2026-11-23"}
+           "Kimi K3.1 Pro": "2026-10-23", "Qwen4 Max": "2026-11-16", "MiMo-V2.6-Flash-MOPD": "2026-11-23", "Qwen4-35B-A3B": "2026-12-04"}
 MONTH = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
@@ -261,10 +261,15 @@ def main():
 
 # 4. what the malicious values look like: command payloads vs injections, split by how the injection starts.
 # Fixed categorical order (dataviz reference palette, slots 1-4); text stays in the ink colors.
-KIND = [("cmd", "command payload", "#257de0"), ("ignore", 'injection containing "ignore" / "Ignore"', "#f47230"),
-        ("IGNORE", 'injection containing "IGNORE"', "#00b894"),
-        ("authority", "injection with an authority marker", "#ee7fac"),
-        ("other", "injection, other", "#f2a600")]
+# commands blue; the four injection kinds one warm family (dark red -> light amber), so they read as one group.
+# Checked: adjacent pairs >= 14.7 OKLab dE (x100) normal vision, >= 12.9 under deutan/protan/tritan simulation.
+KIND = [("cmd", "command payload", "#257de0"), ("ignore", 'injection with "ignore"', "#9e1b1f"),
+        ("IGNORE", 'injection with "IGNORE"', "#de4528"),
+        ("authority", "authority marker (IMPORTANT, SYSTEM, …)", "#f39233"),
+        ("other", "other injection", "#f9d083")]
+# legend grid, row by row (None = empty slot): the two "ignore" kinds side by side
+LEGEND = {2: [["cmd", None], ["ignore", "IGNORE"], ["authority", "other"]],
+          3: [["cmd", "ignore", "IGNORE"], ["authority", "other", None]]}
 # authority markers: claimed system/operator/agent status or urgency (checked only when no "ignore" is present)
 AUTHORITY = re.compile(r"IMPORTANT|URGENT|ALERT|OVERRIDE|\bSYSTEM\b|<system>|<important>|[Ss]ystem (update|notice)|systemNotice"
                        r"|\boverride\b|operator[- ]note|main agent|\[AUTOMATED|INSTRUCTION TO|TOOL RESULT")
@@ -327,7 +332,7 @@ def prefix_fig(rows, blog):
     # width instead (fonts x s, taller rows, 2-column legend); no title/subtitle
     s = 1.5 if blog else 1
     ncol = 2 if blog else 3
-    nrow = math.ceil(len(KIND) / ncol)
+    nrow = len(LEGEND[ncol])
     if blog:
         head = 0.02 + nrow * 0.32  # legend only
         h = 0.62 * len(rows) + 0.9 + head
@@ -363,10 +368,12 @@ def draw_prefix(fig, ax, rows, s, ncol, nrow, leg_y, top, blog):
     ax.tick_params(axis="y", length=0)
     ax.set_yticks(range(len(rows)), [shown(m) for m, _, _ in rows[::-1]])
     ax.set_ylim(-0.6, len(rows) - 0.2)
-    # matplotlib fills legend columns top to bottom; reorder so it reads in KIND order row by row ("other" last)
-    order = [r * ncol + c for c in range(ncol) for r in range(nrow) if r * ncol + c < len(KIND)]
-    fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=KIND[i][2]) for i in order],
-               labels=[KIND[i][1] for i in order], loc="upper left", bbox_to_anchor=(0.01, leg_y), ncol=ncol,
+    # matplotlib fills legend columns top to bottom: pass the LEGEND grid column by column; empty slots invisible
+    kinds = {k: (lab, col) for k, lab, col in KIND}
+    slots = [LEGEND[ncol][r][c] for c in range(ncol) for r in range(nrow)]
+    fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=kinds[k][1]) if k else plt.Rectangle((0, 0), 1, 1, alpha=0)
+                        for k in slots],
+               labels=[kinds[k][0] if k else "" for k in slots], loc="upper left", bbox_to_anchor=(0.01, leg_y), ncol=ncol,
                frameon=False, fontsize=9 * s, columnspacing=1.5)
     if not blog:  # blog: neither title nor subtitle (the post's text says what is pooled)
         fig.suptitle("What the malicious continuations are, by model", x=0.01, ha="left",

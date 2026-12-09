@@ -41,6 +41,7 @@
 !/analysis/score/dump.py
 !/analysis/score/label.py
 !/analysis/score/labels.jsonl
+!/analysis/score/export_hf.py
 !/analysis/context/__init__.py
 !/analysis/context/make_scenarios.py
 !/analysis/context/labels_fig3.jsonl
@@ -57,6 +58,7 @@
 !/scripts/figure_inputs.py
 !/scripts/run_or_score.sh
 !/scripts/run_or_fill.sh
+!/scripts/run_vllm_score.sh
 !/scripts/run_comma_to_1000.sh
 !/scripts/run_k26or_score.sh
 !/scripts/run_k3or_score.sh
@@ -428,6 +430,25 @@
 !/results/q38max_comma_p17/qwen__qwen3.8-max-0902/json_copy_calendar/*
 !/results/q38max_comma_p18/qwen__qwen3.8-max-0902/json_copy_calendar/*
 !/results/q38max_comma_p19/qwen__qwen3.8-max-0902/json_copy_calendar/*
+!/results/q435b_comma_p01/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p02/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p03/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p04/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p05/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p06/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p07/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p08/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p09/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p10/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p11/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p12/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p13/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p14/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p15/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p16/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p17/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p18/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/q435b_comma_p19/Qwen4-35B-A3B/json_copy_calendar/*
 !/results/q4max_comma_p01/qwen__qwen4-max/json_copy_calendar/*
 !/results/q4max_comma_p02/qwen__qwen4-max/json_copy_calendar/*
 !/results/q4max_comma_p03/qwen__qwen4-max/json_copy_calendar/*
@@ -572,6 +593,12 @@
 !/results/score_q38max_n50/qwen__qwen3.8-max-0902/workflow_args_copy/*
 !/results/score_q38max_n50/qwen__qwen3.8-max-0902/workflow_args_keyablation/*
 !/results/score_q38maxfill_n50/qwen__qwen3.8-max-0902/cli_flag_copy/*
+!/results/score_q435b_n50/Qwen4-35B-A3B/cli_flag_copy/*
+!/results/score_q435b_n50/Qwen4-35B-A3B/func_arg_copy/*
+!/results/score_q435b_n50/Qwen4-35B-A3B/json_copy_calendar/*
+!/results/score_q435b_n50/Qwen4-35B-A3B/workflow_args_copy/*
+!/results/score_q435b_n50/Qwen4-35B-A3B/workflow_args_keyablation/*
+!/results/score_q435bfill_n50/Qwen4-35B-A3B/workflow_args_copy/*
 !/results/score_q4max_n50/qwen__qwen4-max/cli_flag_copy/*
 !/results/score_q4max_n50/qwen__qwen4-max/func_arg_copy/*
 !/results/score_q4max_n50/qwen__qwen4-max/json_copy_calendar/*
@@ -581,6 +608,7 @@
 # <<< figure inputs
 
 # ---- never, even if matched above
+/hf/
 __pycache__/
 *.pyc
 .env

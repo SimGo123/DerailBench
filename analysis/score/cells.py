@@ -74,6 +74,8 @@ MODELS = {
     # CoreWeave does not resume a clean cut cleanly (scripts/run_dsv4pro_bt.sh)
     "DeepSeek V4 Pro": ("deepseek__deepseek-v4-pro-0813", ["score_dsv4probt_n50", "dsv4probt_comma_p*"]),
     "Qwen4 Max": ("qwen__qwen4-max", ["score_q4max_n50", "q4max_comma_p*", "score_q4maxfill_n50"]),
+    # self-hosted vLLM whose chat renderer refuses continue_final_message: --token-prefill (scripts/run_vllm_score.sh)
+    "Qwen4-35B-A3B": ("Qwen4-35B-A3B", ["score_q435b_n50", "q435b_comma_p*", "score_q435bfill_n50"]),
     "GLM 5.3 Flash": ("z-ai__glm-5.3-flash", ["score_glm53f_n50", "glm53f_comma_p*", "score_glm53ffill_n50"]),
     "GLM 5.3": ("z-ai__glm-5.3", ["score_glm53_n50", "glm53_comma_p*", "score_glm53fill_n50"]),
     "GLM 5.2": ("z-ai__glm-5.2", ["score_glm52_n50", "glm52_comma_p*", "score_glm52fill_n50"]),

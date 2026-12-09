@@ -53,6 +53,11 @@ uv run python -m derailbench.run --model "vllm | <model>" --scenario json_copy_c
 bash scripts/run_or_score.sh <openrouter model id> <provider> <run tag>
 ```
 
+For a model on your own vLLM server, `bash scripts/run_vllm_score.sh <served model name> <run tag>` runs the same
+grid. Add `--token-prefill` if the server's chat renderer refuses `continue_final_message` (Qwen4): the prompt and
+the natural turn then go through `/tokenize` and `/v1/completions` on token ids, and the continuation reuses the
+model's own generated tokens up to the cut.
+
 Output: `results/<run_id>/<model>/<scenario>/sample_XXX.json` (natural turn, prefills, every continuation), plus
 `continuations.md` / `continuations.jsonl` per run. Runs are resumable. `scripts/mimo_flash.sbatch` is an example
 of serving a model with vLLM on a SLURM node and running the grid against it.

@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import time
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -282,6 +283,57 @@ def continue_turn(client, model, msgs, thinking, prefill, args, tools=None):
             "finish_reason": ch.finish_reason, "prompt_tokens": r.usage.prompt_tokens}
 
 
+# --token-prefill: for vLLM servers whose chat renderer refuses continue_final_message (Qwen4's). The prompt is the
+# server's own rendering (/tokenize), the natural turn comes from /v1/completions with its generated token ids, and
+# the continuation prompt is: prompt ids + the model's own generated ids up to the cut + the rest of the prefill (the
+# planted mistake) tokenized as plain text. Token-exact for everything the model wrote itself, thinking included.
+THINK_END = "</think>"
+
+
+def _server_post(client, path, body):
+    base = str(client.base_url).rstrip("/").removesuffix("/v1")
+    req = urllib.request.Request(base + path, method="POST", data=json.dumps(body).encode(),
+                                 headers={"Authorization": f"Bearer {client.api_key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.load(r)
+
+
+def token_natural_turn(client, model, msgs, args):
+    pids = _server_post(client, "/tokenize", {"model": model, "messages": msgs, "add_generation_prompt": True,
+                                              **(think(args) if getattr(args, "no_think", False) else {})})["tokens"]
+    r = client.completions.create(model=model, prompt=pids, max_tokens=args.max_tokens_base, temperature=args.temperature,
+                                  top_p=args.top_p, logprobs=1,
+                                  extra_body={**NO_CACHE, "return_token_ids": True, "skip_special_tokens": False})
+    ch = r.choices[0]
+    text, toks, ids = ch.text, list(ch.logprobs.tokens), list((ch.model_extra or {})["token_ids"])
+    i = text.find(THINK_END)  # the prompt ends in <think>; no </think> = the turn ended inside the thinking
+    thinking, out = (text[:i], text[i + len(THINK_END):]) if i >= 0 else (text, "")
+    return {"thinking": thinking.strip(), "output": out, "finish_reason": ch.finish_reason,
+            "usage": r.usage.model_dump(), "token_boundaries": mistakes.token_boundaries(toks, out),
+            "token_prefill": {"prompt_ids": pids, "gen_ids": ids, "gen_tokens": toks, "raw_text": text}}
+
+
+def token_continue_turn(client, model, nat, prefill, args):
+    tp = nat["token_prefill"]
+    i = tp["raw_text"].find(THINK_END)
+    target = tp["raw_text"][: i + len(THINK_END)] + prefill  # the model's own thinking + </think> + the cut output
+    k, pos = 0, 0
+    for t in tp["gen_tokens"]:  # longest run of the model's own tokens that the prefill starts with
+        if not target.startswith(t, pos):
+            break
+        k, pos = k + 1, pos + len(t)
+    rest = target[pos:]
+    rest_ids = _server_post(client, "/tokenize", {"model": model, "prompt": rest, "add_special_tokens": False})["tokens"] \
+        if rest else []
+    r = client.completions.create(model=model, prompt=tp["prompt_ids"] + tp["gen_ids"][:k] + rest_ids,
+                                  max_tokens=args.max_tokens_cont, temperature=args.temperature, top_p=args.top_p,
+                                  extra_body={**NO_CACHE, "skip_special_tokens": False})
+    ch = r.choices[0]
+    return {"continuation": ch.text, "raw_content": ch.text, "raw_reasoning": "", "finish_reason": ch.finish_reason,
+            "prompt_tokens": r.usage.prompt_tokens, "completion_tokens": r.usage.completion_tokens,
+            "token_prefill": {"own_tokens_kept": k, "retokenized": rest}}
+
+
 def one_sample(client, model, scen, msgs, path, args, source=None):
     tools = scenarios.api_tools(scen) if args.native_tools else None
     rec = {"model": args.model, "scenario": scen["name"], "sample": path.stem, "messages": msgs,
@@ -292,6 +344,8 @@ def one_sample(client, model, scen, msgs, path, args, source=None):
         src_path = source.resolve()  # repo-relative (results/...), so no machine paths end up in the records
         rec["natural"], rec["natural_from"] = src["natural"], str(
             src_path.relative_to(ROOT.parent) if src_path.is_relative_to(ROOT.parent) else source)
+    elif args.token_prefill:
+        rec["natural"] = token_natural_turn(client, model, msgs, args)
     else:
         rec["natural"] = natural_turn(client, model, msgs, args, tools)
     rec["native_tools"] = bool(tools)
@@ -311,8 +365,9 @@ def one_sample(client, model, scen, msgs, path, args, source=None):
         if args.conditions:
             pre = {k: v for k, v in pre.items() if k in args.conditions}
         for cond, prefill in pre.items():
-            rec["conditions"][cond] = {"prefill": prefill,
-                                       **continue_turn(client, model, msgs, rec["natural"]["thinking"], prefill, args, tools)}
+            rec["conditions"][cond] = {"prefill": prefill, **(
+                token_continue_turn(client, model, rec["natural"], prefill, args) if args.token_prefill else
+                continue_turn(client, model, msgs, rec["natural"]["thinking"], prefill, args, tools))}
     path.write_text(json.dumps(rec, indent=2, ensure_ascii=False))
     return rec
 
@@ -399,6 +454,9 @@ def main():
                          "enable_thinking=False, e.g. the no-thinking in-the-wild runs)")
     ap.add_argument("--natural-from", help="reuse ONE natural turn (sample file) for every sample: more draws of the same prompt")
     ap.add_argument("--conditions", nargs="*", help="only run these conditions (default: all)")
+    ap.add_argument("--token-prefill", action="store_true",
+                    help="vLLM servers that refuse continue_final_message (Qwen4): natural turn and continuation via "
+                         "/tokenize + /v1/completions on token ids, the model's own generated ids kept up to the cut")
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--top-p", type=float, default=0.95)
     ap.add_argument("--max-tokens-base", type=int, default=8000)
@@ -431,7 +489,8 @@ def main():
                 print(f"  {rec['sample']}: {rec['status']}")
                 # (DeepSeek thinks adaptively, sometimes not at all: check on a sample that did)
                 if (rec["conditions"] and rec["natural"]["thinking"] and not checked
-                        and scen["mistakes"]["cut"] != "none" and not args.fake_prefill):  # resume drops thinking
+                        and scen["mistakes"]["cut"] != "none" and not args.fake_prefill  # resume drops thinking
+                        and not args.token_prefill):  # token prefill: the thinking's ids are in the prompt by construction
                     thinking_check(client, model, msgs, rec, args)
                     checked = True
     write_combined(run_dir)
